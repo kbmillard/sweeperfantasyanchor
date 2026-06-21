@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONUS Anchor Fantasy League — Draft Board 2026</title>
+<style>
+  :root {
+    --field: #1a3d2e;
+    --field-light: #234a38;
+    --cream: #f5f0e6;
+    --gold: #c9a227;
+    --gold-dark: #9a7b1a;
+    --bust: #8b3a3a;
+    --bust-bg: #f5e8e8;
+    --prospect: #2a5080;
+    --text: #1a1a1a;
+    --muted: #5a5a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--field);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--field-light);
+    border-bottom: 3px solid var(--gold);
+    padding: 0.75rem 1.5rem;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; justify-content: space-between;
+  }
+  .logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.4rem; font-weight: bold; color: var(--cream);
+    letter-spacing: 0.05em;
+  }
+  .logo span { color: var(--gold); }
+  .ticker {
+    font-size: 0.85rem; color: var(--cream);
+    font-family: "Courier New", monospace;
+    opacity: 0.95;
+  }
+  .ticker .live-dot {
+    display: inline-block; width: 8px; height: 8px;
+    background: #4ade80; border-radius: 50%;
+    margin-right: 6px; animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  @keyframes clockPulse {
+    0%,100%{ box-shadow: 0 0 0 0 rgba(201,162,39,0.6); }
+    50%{ box-shadow: 0 0 0 8px rgba(201,162,39,0); }
+  }
+  main { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+  .hero {
+    background: var(--cream); border-radius: 8px;
+    padding: 2rem; margin-bottom: 1.5rem;
+    border-left: 6px solid var(--gold);
+  }
+  .hero h1 {
+    font-family: Georgia, serif; font-size: 2rem;
+    color: var(--field); margin-bottom: 0.5rem;
+  }
+  .hero p { color: var(--muted); max-width: 720px; }
+  .hero .record {
+    margin-top: 1rem; font-weight: 600; color: var(--field);
+  }
+  details.glossary {
+    background: var(--cream); border-radius: 8px;
+    padding: 1rem 1.5rem; margin-bottom: 1.5rem;
+  }
+  details.glossary summary {
+    font-family: Georgia, serif; font-weight: bold;
+    cursor: pointer; color: var(--field); font-size: 1.1rem;
+  }
+  .glossary-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem; margin-top: 1rem; font-size: 0.9rem;
+  }
+  .glossary-grid dt { font-weight: 600; color: var(--gold-dark); }
+  .glossary-grid dd { color: var(--muted); margin-bottom: 0.5rem; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+    margin-bottom: 1rem;
+  }
+  .controls label { color: var(--cream); font-size: 0.85rem; }
+  .controls select, .controls input {
+    padding: 0.4rem 0.75rem; border-radius: 4px;
+    border: 1px solid var(--gold); background: var(--cream);
+    font-size: 0.9rem;
+  }
+  .tier-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .tier-pill {
+    padding: 0.35rem 0.85rem; border-radius: 20px;
+    border: 2px solid var(--gold); background: transparent;
+    color: var(--cream); cursor: pointer; font-size: 0.8rem;
+    font-weight: 600; transition: all 0.15s;
+  }
+  .tier-pill:hover, .tier-pill.active {
+    background: var(--gold); color: var(--field);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--cream); border-radius: 8px;
+    padding: 1.25rem; border-top: 4px solid var(--gold);
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .card.bust { border-top-color: var(--bust); background: var(--bust-bg); }
+  .card.prospect { border-top-color: var(--prospect); }
+  .card.on-clock {
+    animation: clockPulse 2s infinite;
+    border: 2px solid var(--gold);
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .card-code {
+    font-family: Georgia, serif; font-size: 1.5rem;
+    font-weight: bold; color: var(--field);
+  }
+  .card-nick { font-size: 0.85rem; color: var(--gold-dark); font-style: italic; }
+  .badges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.5rem;
+    border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .badge-tier-round1 { background: var(--gold); color: var(--field); }
+  .badge-tier-round2 { background: #4a7c59; color: white; }
+  .badge-tier-flex { background: #5a7a9a; color: white; }
+  .badge-tier-dart { background: #7a7a7a; color: white; }
+  .badge-tier-bust { background: var(--bust); color: white; }
+  .badge-tier-prospect { background: var(--prospect); color: white; }
+  .badge-status { background: var(--field); color: var(--cream); }
+  .badge-clock { background: #dc2626; color: white; animation: pulse 1.5s infinite; }
+  .meta-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem; font-size: 0.78rem;
+    background: rgba(26,61,46,0.08); padding: 0.5rem; border-radius: 4px;
+  }
+  .meta-item label { display: block; color: var(--muted); font-size: 0.65rem; text-transform: uppercase; }
+  .meta-item span { font-weight: 700; color: var(--field); }
+  .bio { font-size: 0.88rem; color: var(--text); font-style: italic; border-left: 3px solid var(--gold); padding-left: 0.75rem; }
+  .card ul { font-size: 0.82rem; padding-left: 1.1rem; color: var(--muted); }
+  .card ul.str { color: #2d5a3d; }
+  .card ul.weak { color: #7a3a3a; }
+  .card ul li { margin-bottom: 0.2rem; }
+  .team-fit {
+    font-size: 0.8rem; font-weight: 600; color: var(--field);
+    background: rgba(201,162,39,0.15); padding: 0.4rem 0.6rem; border-radius: 4px;
+    margin-top: auto;
+  }
+  .section {
+    background: var(--cream); border-radius: 8px;
+    padding: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .section h2 {
+    font-family: Georgia, serif; color: var(--field);
+    margin-bottom: 1rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.5rem;
+  }
+  .strategy-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .strategy-card {
+    background: rgba(26,61,46,0.06); padding: 1rem; border-radius: 6px;
+    border-left: 4px solid var(--gold);
+  }
+  .strategy-card h3 { font-size: 1rem; color: var(--field); margin-bottom: 0.5rem; }
+  .strategy-card p { font-size: 0.88rem; color: var(--muted); }
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .award {
+    text-align: center; padding: 1rem;
+    background: rgba(201,162,39,0.12); border-radius: 6px;
+  }
+  .award .label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); }
+  .award .winner { font-family: Georgia, serif; font-size: 1.3rem; color: var(--field); font-weight: bold; }
+  .award .sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+  footer {
+    text-align: center; padding: 1.5rem; color: rgba(245,240,230,0.6);
+    font-size: 0.8rem;
+  }
+  footer a { color: var(--gold); }
+  .count-label { color: var(--cream); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  @media print {
+    .header { position: static; }
+    .controls, .tier-pills { display: none; }
+    .card { break-inside: avoid; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">CONUS Anchor <span>Fantasy League</span></div>
+    <div class="ticker">
+      <span class="live-dot"></span>
+      LIVE · 2026-06-21T09:00:52Z · 44/48 · building=NY OSM_INSERT 4h20m · pins=32.38M · disk=31 GB · healthy=yes
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>2026 Anchor Draft Board</h1>
+    <p>Welcome to the CAFL — where every pick is a PostGIS INSERT, every touchdown is a txn commit, and the commissioner (<code>build_spatial_anchors.py</code>) drafts midwest-first and saves the megastates for dessert. You are the GM. Choose wisely. Your disk is at 31 GB and NY is on the clock.</p>
+    <p class="record">Season: 44 of 48 states signed · 32,382,929 pins on the board · 4 prospects remain (CA, FL, NY, TX)</p>
+  </section>
+
+  <details class="glossary">
+    <summary>Scoring &amp; Roster Rules (CAFL Glossary)</summary>
+    <dl class="glossary-grid">
+      <dt>Touchdown</dt><dd>State completes — manifest entry + txn committed</dd>
+      <dt>Fumble</dt><dd><code>healthy=no</code> or <code>disk_low_*</code> in watchdog log</dd>
+      <dt>Split Backfield</dt><dd>High OAR — second <code>OA_INSERT</code> phase required</dd>
+      <dt>Snap Count</dt><dd><code>elapsed_s</code> — wall time per state</dd>
+      <dt>FPG</dt><dd>Fantasy Pins per Game — pins per hour throughput</dd>
+      <dt>OAR</dt><dd>OA Risk — % of pins needing OpenAddresses backfill</dd>
+      <dt>IR</dt><dd>5h+ in OSM_INSERT with flat <code>osm_rows</code> (uncommitted txn)</dd>
+      <dt>Bye Week</dt><dd><code>building=BETWEEN</code> in watchdog log</dd>
+      <dt>Ceiling</dt><dd>Low OAR + high FPG (PA, WV archetypes)</dd>
+      <dt>Floor</dt><dd>MI, IL — always plays, never scores on the clock</dd>
+    </dl>
+  </details>
+
+  <div class="tier-pills" id="tier-pills">
+    <button class="tier-pill active" data-tier="all">All 48</button>
+    <button class="tier-pill" data-tier="round1">Round 1</button>
+    <button class="tier-pill" data-tier="round2">Round 2</button>
+    <button class="tier-pill" data-tier="flex">Flex</button>
+    <button class="tier-pill" data-tier="dart">Darts</button>
+    <button class="tier-pill" data-tier="bust">Busts</button>
+    <button class="tier-pill" data-tier="prospect">Prospects</button>
+  </div>
+
+  <div class="controls">
+    <label>Sort <select id="sort-by">
+      <option value="adp">ADP</option>
+      <option value="fpg">FPG (high)</option>
+      <option value="pins">Pins (high)</option>
+      <option value="oar">OAR (low)</option>
+      <option value="code">State A-Z</option>
+    </select></label>
+    <label>Search <input type="search" id="search" placeholder="State, nickname…"></label>
+    <span class="count-label" id="count-label">Showing 48 players</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="section">
+    <h2>Build Your Roster</h2>
+    <div class="strategy-grid">
+      <div class="strategy-card">
+        <h3>Win-Now Team</h3>
+        <p>Draft PA/WV archetypes — OSM-only bellcows with 400k+ FPG. Accept lower pin ceiling. Start them every week until the build finishes.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Championship Ceiling</h3>
+        <p>Take CA + FL early among prospects. Fade TX until disk clears and bye weeks open. NY is a live pick — monitor the commit.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Do Not Draft</h3>
+        <p>MI/IL in round 1–3. OA-heavy volume with 85–139k FPG. These are the guys who get 30 carries for 3 yards.</p>
+      </div>
+      <div class="strategy-card">
+        <h3>Waiver Priority</h3>
+        <p>NY commit timing sets the board. NJ-like (~10h) means FL jumps TX. CA stays the safest remaining pick (zero OA load).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Season Awards</h2>
+    <div class="awards">
+      <div class="award"><div class="label">MVP</div><div class="winner">WV</div><div class="sub">1.38M pins in 79 min</div></div>
+      <div class="award"><div class="label">Comeback Player</div><div class="winner">MD</div><div class="sub">42% OAR, 487k FPG</div></div>
+      <div class="award"><div class="label">Bust of the Draft</div><div class="winner">MI</div><div class="sub">25.7h · 85k FPG</div></div>
+      <div class="award"><div class="label">Rookie to Watch</div><div class="winner">CA</div><div class="sub">Zero OA · ~2.17M pins</div></div>
+      <div class="award"><div class="label">Destroyer of Worlds</div><div class="winner">TX</div><div class="sub">Projected 18–30h</div></div>
+      <div class="award"><div class="label">Best Combine</div><div class="winner">MO</div><div class="sub">930k pins in 22 min</div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Data: build_manifest.json · anchor_run_status.log · oa_coverage_status.json ·
+  ANCHOR_STACK.md watchdog glossary ·
+  Snapshot 2026-06-21T09:00:52Z
+</footer>
+
+<script>
+const STATES = [{"code": "WV", "nickname": "The Cheat Code", "pos": "RB", "adp": "1.00", "bio": "1.38M pins in 79 minutes. Scouts said 'too good for this league.' They were right.", "tier": "round1", "pins": 1384138, "fpg": 1046211, "oar": 45.8, "orphan_pct": 5.5, "snap": "1h 19m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (1.05M/hr) \u2014 league-winning speed"], "weaknesses": ["Split backfield nightmare (45.8% OAR)"], "team_fit": "Must-start. Win-now cornerstone."}, {"code": "PA", "nickname": "Silence of the LAMs II", "pos": "RB", "adp": "1.01", "bio": "1.54M pins in 3.9 hours, 12 OA rows total. The gold standard. Draft and don't look back.", "tier": "round1", "pins": 1539240, "fpg": 396444, "oar": 0.0, "orphan_pct": 0.0, "snap": "3h 52m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (396k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Must-start. Win-now cornerstone."}, {"code": "NY", "nickname": "Empire State of Stall", "pos": "RB", "adp": "1.02", "bio": "3.27M pins \u2014 ON THE CLOCK. 4h+ into OSM_INSERT and counting. Highest ceiling, loudest clock.", "tier": "prospect", "pins": 3271859, "fpg": 296000, "oar": 5, "orphan_pct": 0, "snap": "TBD", "status": "ON THE CLOCK", "on_clock": true, "strengths": ["Solid FPG (296k/hr)", "Low split-backfield risk (5% OAR)", "Massive volume (3.27M pins)"], "weaknesses": ["Currently 4h+ into OSM_INSERT with flat osm_rows \u2014 classic IR look"], "team_fit": "Scout live \u2014 NY on the clock affects your waiver priority."}, {"code": "MD", "nickname": "Crab Cake Cannon", "pos": "RB", "adp": "1.03", "bio": "1.68M pins in 3.5 hours despite 42% OAR. Comeback Player energy.", "tier": "round1", "pins": 1679780, "fpg": 486137, "oar": 41.9, "orphan_pct": 4.1, "snap": "3h 27m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (486k/hr) \u2014 league-winning speed"], "weaknesses": ["Split backfield nightmare (41.9% OAR)"], "team_fit": "Must-start. Win-now cornerstone."}, {"code": "MO", "nickname": "Show-Me Speed", "pos": "RB", "adp": "1.04", "bio": "930k pins in 22 minutes. The combine cheat code they forgot to ban.", "tier": "round1", "pins": 930320, "fpg": 2517970, "oar": 60.3, "orphan_pct": 17.9, "snap": "22m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (2.52M/hr) \u2014 league-winning speed", "Snap count under 1 hour (22m)"], "weaknesses": ["Split backfield nightmare (60.3% OAR)", "Boom-bust orphan rate (17.9%)"], "team_fit": "Must-start. Win-now cornerstone."}, {"code": "KS", "nickname": "Tornado Alley Bolt", "pos": "RB", "adp": "1.05", "bio": "265k pins in 9.6 minutes. Round 1 speed in a Round 4 body.", "tier": "round1", "pins": 265234, "fpg": 1661751, "oar": 10.1, "orphan_pct": 1.7, "snap": "9m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (1.66M/hr) \u2014 league-winning speed", "Low split-backfield risk (10.1% OAR)", "Snap count under 1 hour (9m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Must-start. Win-now cornerstone."}, {"code": "TX", "nickname": "Everything Is Bigger Including The Stall", "pos": "RB", "adp": "1.06", "bio": "2.48M pins, 34M OA rows. First-round name, fifth-round tape. Projected 18\u201330h.", "tier": "prospect", "pins": 2475044, "fpg": 139000, "oar": 55, "orphan_pct": 0, "snap": "TBD", "status": "PROSPECT", "on_clock": false, "strengths": ["Massive volume (2.48M pins)"], "weaknesses": ["Split backfield nightmare (55% OAR)", "Massive OA table loaded (35M rows) \u2014 IR risk"], "team_fit": "Scout live \u2014 NY on the clock affects your waiver priority."}, {"code": "VA", "nickname": "Commonwealth Cannon", "pos": "RB", "adp": "1.07", "bio": "2.55M pins in 5.6 hours despite 54% OAR. Volume king who outperforms the split.", "tier": "round2", "pins": 2553883, "fpg": 457771, "oar": 54.5, "orphan_pct": 5.9, "snap": "5h 34m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (458k/hr) \u2014 league-winning speed", "Massive volume (2.55M pins)"], "weaknesses": ["Split backfield nightmare (54.5% OAR)", "Marathon snap count (5h 34m)"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "AL", "nickname": "The Iron Bowl Anchor", "pos": "RB", "adp": "1.08", "bio": "Bellcow who never fumbles \u2014 520k pins, zero OA drama, 100% OSM touch share.", "tier": "flex", "pins": 520347, "fpg": 442817, "oar": 0.0, "orphan_pct": 0.0, "snap": "1h 10m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (443k/hr) \u2014 league-winning speed", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "NC", "nickname": "Research Triangle Flex", "pos": "RB", "adp": "2.01", "bio": "1.58M pins, 39% OAR, 306k FPG \u2014 every-week starter with split-backfield headaches.", "tier": "round2", "pins": 1579554, "fpg": 306532, "oar": 39.2, "orphan_pct": 3.7, "snap": "5h 9m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (307k/hr)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "MN", "nickname": "Twin Cities Split", "pos": "RB", "adp": "2.02", "bio": "683k pins, 73% OAR \u2014 somehow still 913k FPG. Minnesota miracle or statistical anomaly.", "tier": "round2", "pins": 682965, "fpg": 913088, "oar": 73.0, "orphan_pct": 15.5, "snap": "44m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (913k/hr) \u2014 league-winning speed", "Snap count under 1 hour (44m)"], "weaknesses": ["Split backfield nightmare (73.0% OAR)", "Boom-bust orphan rate (15.5%)"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "CA", "nickname": "West Coast No OA", "pos": "WR1", "adp": "2.03", "bio": "2.17M Overture pins, zero OA rows loaded. The cleanest remaining profile on the board.", "tier": "round2", "pins": 2170973, "fpg": 397000, "oar": 0, "orphan_pct": 0, "snap": "TBD", "status": "PROSPECT", "on_clock": false, "strengths": ["Solid FPG (397k/hr)", "Zero-OA bellcow (0% OAR)", "Massive volume (2.17M pins)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "ID", "nickname": "Potato Patch Rocket", "pos": "RB", "adp": "2.04", "bio": "253k pins in 13 minutes. Scouts call it 'preseason stat padding' \u2014 we call it Round 2.", "tier": "round2", "pins": 253505, "fpg": 1133827, "oar": 45.3, "orphan_pct": 13.4, "snap": "13m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (1.13M/hr) \u2014 league-winning speed", "Snap count under 1 hour (13m)"], "weaknesses": ["Split backfield nightmare (45.3% OAR)"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "FL", "nickname": "Sunshine Split", "pos": "RB", "adp": "2.05", "bio": "1.34M pins but 36M OA rows lurking. Upside with injury risk written all over the medical report.", "tier": "prospect", "pins": 1336284, "fpg": 306000, "oar": 30, "orphan_pct": 0, "snap": "TBD", "status": "PROSPECT", "on_clock": false, "strengths": ["Solid FPG (306k/hr)"], "weaknesses": ["Massive OA table loaded (36M rows) \u2014 IR risk"], "team_fit": "Scout live \u2014 NY on the clock affects your waiver priority."}, {"code": "AR", "nickname": "Split Backfield Special", "pos": "RB", "adp": "2.06", "bio": "52% OA share \u2014 runs a two-back set nobody asked for but it works.", "tier": "round2", "pins": 427359, "fpg": 610537, "oar": 51.7, "orphan_pct": 8.0, "snap": "41m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (611k/hr) \u2014 league-winning speed", "Snap count under 1 hour (41m)"], "weaknesses": ["Split backfield nightmare (51.7% OAR)"], "team_fit": "Every-week starter \u2014 draft with confidence."}, {"code": "NJ", "nickname": "Silence of the LAMs", "pos": "RB", "adp": "2.07", "bio": "1.86M pins, zero OA. A bellcow who whispers commits for 6 hours straight.", "tier": "flex", "pins": 1857547, "fpg": 296247, "oar": 0.0, "orphan_pct": 0.0, "snap": "6h 16m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (296k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Marathon snap count (6h 16m)"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "WI", "nickname": "Cheese Curd Split", "pos": "RB", "adp": "2.08", "bio": "1.2M pins, 78% OAR, 3.5 hours. Packers fan favorite who never scores on Sunday.", "tier": "flex", "pins": 1201598, "fpg": 342875, "oar": 78.4, "orphan_pct": 11.3, "snap": "3h 30m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (343k/hr)"], "weaknesses": ["Split backfield nightmare (78.4% OAR)"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "GA", "nickname": "Peach Bowl Workhorse", "pos": "RB", "adp": "2.09", "bio": "1.31M pins, 0.2% OAR \u2014 a bellcow who takes 6 hours to cross the goal line.", "tier": "flex", "pins": 1305044, "fpg": 218992, "oar": 0.2, "orphan_pct": 0.0, "snap": "5h 57m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (219k/hr)", "Zero-OA bellcow (0.2% OAR)"], "weaknesses": ["Marathon snap count (5h 57m)"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "OR", "nickname": "Cascade Chaos", "pos": "WR2", "adp": "2.10", "bio": "432k pins in 26 minutes but 28% orphans. Boom-or-bust WR3 pretending to be WR2.", "tier": "flex", "pins": 431580, "fpg": 998835, "oar": 4.9, "orphan_pct": 27.6, "snap": "25m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (999k/hr) \u2014 league-winning speed", "Low split-backfield risk (4.9% OAR)", "Snap count under 1 hour (25m)"], "weaknesses": ["Boom-bust orphan rate (27.6%)"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "CO", "nickname": "Mile High Efficiency", "pos": "WR2", "adp": "2.11", "bio": "325k pins at altitude. OSM-only, no split backfield \u2014 boring in the best way.", "tier": "flex", "pins": 325597, "fpg": 368091, "oar": 0.0, "orphan_pct": 0.0, "snap": "53m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (368k/hr)", "Zero-OA bellcow (0.0% OAR)", "Snap count under 1 hour (53m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "IA", "nickname": "Corn Belt Connector", "pos": "WR2", "adp": "2.12", "bio": "427k pins, 10% OA \u2014 Midwest moderate. Won't win you the league, won't lose it either.", "tier": "flex", "pins": 426679, "fpg": 484464, "oar": 10.3, "orphan_pct": 3.2, "snap": "52m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (484k/hr) \u2014 league-winning speed", "Low split-backfield risk (10.3% OAR)", "Snap count under 1 hour (52m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "KY", "nickname": "Bluegrass Bruiser", "pos": "WR2", "adp": "2.13", "bio": "858k pins, 12% OA \u2014 bourbon smooth, not bourbon fast.", "tier": "flex", "pins": 858341, "fpg": 542614, "oar": 11.6, "orphan_pct": 6.8, "snap": "1h 34m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (543k/hr) \u2014 league-winning speed", "Low split-backfield risk (11.6% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "AZ", "nickname": "Desert Heat Check", "pos": "WR2", "adp": "2.14", "bio": "354k pins in the sun. Low OA (0.01%) but 5h+ in the trainer's room.", "tier": "flex", "pins": 354879, "fpg": 242376, "oar": 0.0, "orphan_pct": 1.3, "snap": "1h 27m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (242k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "SC", "nickname": "Palmetto Plow", "pos": "WR2", "adp": "2.14", "bio": "882k pins, 17% OA \u2014 Palmetto steady, not Palmetto fast.", "tier": "flex", "pins": 882306, "fpg": 354751, "oar": 17.1, "orphan_pct": 1.8, "snap": "2h 29m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (355k/hr)", "Low split-backfield risk (17.1% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "IN", "nickname": "Crossroads Grinder", "pos": "WR2", "adp": "2.15", "bio": "783k pins, 19% OA \u2014 steady flex who won't win you the week.", "tier": "flex", "pins": 783495, "fpg": 436954, "oar": 19.4, "orphan_pct": 3.8, "snap": "1h 47m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (437k/hr) \u2014 league-winning speed", "Low split-backfield risk (19.4% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "LA", "nickname": "Bayou Bellcow", "pos": "RB", "adp": "2.16", "bio": "502k pins, near-zero OA. Crawfish and commit latency.", "tier": "flex", "pins": 502103, "fpg": 316053, "oar": 0.0, "orphan_pct": 0.0, "snap": "1h 35m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (316k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "MS", "nickname": "Magnolia Middle", "pos": "WR2", "adp": "2.17", "bio": "435k pins, 1.7% OAR \u2014 forgettable in the best possible way.", "tier": "flex", "pins": 435164, "fpg": 459114, "oar": 1.7, "orphan_pct": 0.4, "snap": "56m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (459k/hr) \u2014 league-winning speed", "Low split-backfield risk (1.7% OAR)", "Snap count under 1 hour (56m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "MA", "nickname": "Boston Marathon Back", "pos": "RB", "adp": "2.18", "bio": "1.04M pins in 4.4 hours. OSM-only but the snap count is a crime.", "tier": "flex", "pins": 1036105, "fpg": 236071, "oar": 0.0, "orphan_pct": 0.0, "snap": "4h 23m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (236k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "OK", "nickname": "Sooner Later", "pos": "WR2", "adp": "2.19", "bio": "532k pins in 2.2 hours. Sooner or later something happens \u2014 usually later.", "tier": "flex", "pins": 531676, "fpg": 240535, "oar": 0.7, "orphan_pct": 0.3, "snap": "2h 12m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (241k/hr)", "Zero-OA bellcow (0.7% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "TN", "nickname": "Music City Middle", "pos": "WR2", "adp": "2.20", "bio": "714k pins in 2.4 hours. Country music long \u2014 not fantasy long.", "tier": "flex", "pins": 713966, "fpg": 297678, "oar": 16.0, "orphan_pct": 2.2, "snap": "2h 23m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (298k/hr)", "Low split-backfield risk (16.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Flex spot or RB2 \u2014 matchups matter."}, {"code": "MI", "nickname": "The 25-Hour Workweek", "pos": "RB", "adp": "3.00", "bio": "2.18M pins in 25.7 hours. The consensus No. 1 bust. Do not draft in snake format.", "tier": "bust", "pins": 2184809, "fpg": 85074, "oar": 64.4, "orphan_pct": 9.3, "snap": "25h 40m", "status": "SIGNED", "on_clock": false, "strengths": ["Massive volume (2.18M pins)"], "weaknesses": ["Split backfield nightmare (64.4% OAR)", "Marathon snap count (25h 40m)", "Low FPG (85k/hr) \u2014 roster clogger"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "IL", "nickname": "Windy City Split", "pos": "RB", "adp": "3.01", "bio": "1.7M pins, 69% OAR, 12.2 hours. The back who gets 30 carries and 3 yards per carry.", "tier": "bust", "pins": 1697860, "fpg": 138816, "oar": 68.6, "orphan_pct": 15.5, "snap": "12h 13m", "status": "SIGNED", "on_clock": false, "strengths": ["Depth chart filler with occasional splash play"], "weaknesses": ["Split backfield nightmare (68.6% OAR)", "Marathon snap count (12h 13m)", "Low FPG (139k/hr) \u2014 roster clogger"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "CT", "nickname": "Constitution State Grinder", "pos": "TE", "adp": "3.02", "bio": "549k pins for 2.6 hours of snap count. Volume without velocity \u2014 a classic bust profile.", "tier": "bust", "pins": 549258, "fpg": 211630, "oar": 0.0, "orphan_pct": 0.0, "snap": "2h 35m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (212k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "NV", "nickname": "Vegas Long Shot", "pos": "TE", "adp": "3.03", "bio": "495k pins in 5.2 hours. Bet the over on elapsed, under on FPG.", "tier": "bust", "pins": 495149, "fpg": 95947, "oar": 1.8, "orphan_pct": 0.9, "snap": "5h 9m", "status": "SIGNED", "on_clock": false, "strengths": ["Low split-backfield risk (1.8% OAR)"], "weaknesses": ["Low FPG (96k/hr) \u2014 roster clogger"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "NH", "nickname": "Live Free or Stall", "pos": "TE", "adp": "3.04", "bio": "290k pins in 1.8 hours. Live free or die waiting for OSM_INSERT.", "tier": "bust", "pins": 289693, "fpg": 156982, "oar": 0.0, "orphan_pct": 1.1, "snap": "1h 50m", "status": "SIGNED", "on_clock": false, "strengths": ["Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "NM", "nickname": "Land of Enchantment Orphans", "pos": "TE", "adp": "3.05", "bio": "303k pins, 22% orphan rate. Enchanted by neither OSM nor OA.", "tier": "bust", "pins": 302807, "fpg": 174931, "oar": 0.0, "orphan_pct": 21.7, "snap": "1h 43m", "status": "SIGNED", "on_clock": false, "strengths": ["Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Boom-bust orphan rate (21.7%)"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "OH", "nickname": "Buckeye Grind", "pos": "TE", "adp": "3.06", "bio": "940k pins in 6.9 hours. Brutus slow- walks to the end zone.", "tier": "bust", "pins": 939893, "fpg": 136094, "oar": 9.4, "orphan_pct": 1.0, "snap": "6h 54m", "status": "SIGNED", "on_clock": false, "strengths": ["Low split-backfield risk (9.4% OAR)"], "weaknesses": ["Marathon snap count (6h 54m)", "Low FPG (136k/hr) \u2014 roster clogger"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "VT", "nickname": "Maple Syrup Marathon", "pos": "TE", "adp": "3.07", "bio": "285k pins in 1.6 hours. Sweet on paper, sticky on the clock.", "tier": "bust", "pins": 284576, "fpg": 175345, "oar": 0.0, "orphan_pct": 0.0, "snap": "1h 37m", "status": "SIGNED", "on_clock": false, "strengths": ["Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "WA", "nickname": "Seattle Boom-Bust", "pos": "WR3", "adp": "3.08", "bio": "906k pins in 12 minutes but 88% orphans. The ultimate fake stat line.", "tier": "bust", "pins": 906207, "fpg": 4330738, "oar": 1.9, "orphan_pct": 88.4, "snap": "12m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (4.33M/hr) \u2014 league-winning speed", "Low split-backfield risk (1.9% OAR)", "Snap count under 1 hour (12m)"], "weaknesses": ["Boom-bust orphan rate (88.4%)"], "team_fit": "Do not draft. Waiver wire curiosity only."}, {"code": "WY", "nickname": "Cowboy Country Cheat", "pos": "WR3", "adp": "4.01", "bio": "99k pins in 8 minutes. The deepest of deep sleepers.", "tier": "dart", "pins": 98891, "fpg": 718046, "oar": 0.0, "orphan_pct": 0.0, "snap": "8m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (718k/hr) \u2014 league-winning speed", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "MT", "nickname": "Big Sky Blitz", "pos": "WR3", "adp": "4.04", "bio": "156k pins in 20 minutes. Mountain time hits different.", "tier": "dart", "pins": 156133, "fpg": 474008, "oar": 2.7, "orphan_pct": 1.2, "snap": "19m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (474k/hr) \u2014 league-winning speed", "Low split-backfield risk (2.7% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "UT", "nickname": "Beehive Blitz", "pos": "WR3", "adp": "4.05", "bio": "166k pins in 22 minutes. Mormon modesty, immodest FPG.", "tier": "dart", "pins": 165658, "fpg": 441558, "oar": 0.0, "orphan_pct": 0.0, "snap": "22m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (442k/hr) \u2014 league-winning speed", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "ME", "nickname": "Lobster Roll Lob", "pos": "WR3", "adp": "4.06", "bio": "141k pins with 15k orphans \u2014 seafood market volatility.", "tier": "dart", "pins": 141395, "fpg": 137845, "oar": 0.0, "orphan_pct": 10.9, "snap": "1h 1m", "status": "SIGNED", "on_clock": false, "strengths": ["Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Low FPG (138k/hr) \u2014 roster clogger"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "NE", "nickname": "Cornhusker Commute", "pos": "WR3", "adp": "4.07", "bio": "210k pins in 44 minutes. Solid dart, not a starter.", "tier": "dart", "pins": 210030, "fpg": 286958, "oar": 0.4, "orphan_pct": 0.1, "snap": "43m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (287k/hr)", "Zero-OA bellcow (0.4% OAR)", "Snap count under 1 hour (43m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "DE", "nickname": "First State Flash", "pos": "WR3", "adp": "4.08", "bio": "203k pins in 34 minutes. Small market, big efficiency \u2014 deep league dart.", "tier": "dart", "pins": 203376, "fpg": 357409, "oar": 0.0, "orphan_pct": 0.0, "snap": "34m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (357k/hr)", "Zero-OA bellcow (0.0% OAR)", "Snap count under 1 hour (34m)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "RI", "nickname": "Ocean State Sneak", "pos": "WR3", "adp": "4.09", "bio": "138k pins in 31 minutes. Smallest state, sneaky FPG.", "tier": "dart", "pins": 138089, "fpg": 266638, "oar": 0.0, "orphan_pct": 0.0, "snap": "31m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (267k/hr)", "Zero-OA bellcow (0.0% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "ND", "nickname": "Fargo Flash", "pos": "WR3", "adp": "4.10", "bio": "71k pins in 17 minutes. Cold weather, hot FPG \u2014 deep league only.", "tier": "dart", "pins": 71459, "fpg": 249880, "oar": 3.6, "orphan_pct": 1.1, "snap": "17m", "status": "SIGNED", "on_clock": false, "strengths": ["Solid FPG (250k/hr)", "Low split-backfield risk (3.6% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}, {"code": "SD", "nickname": "Mount Rushmore Micro", "pos": "WR3", "adp": "4.11", "bio": "85k pins in 7 minutes. Carved in stone efficiency.", "tier": "dart", "pins": 85241, "fpg": 703986, "oar": 0.4, "orphan_pct": 0.1, "snap": "7m", "status": "SIGNED", "on_clock": false, "strengths": ["Elite FPG (704k/hr) \u2014 league-winning speed", "Zero-OA bellcow (0.4% OAR)"], "weaknesses": ["Ceiling capped by pin volume in deep leagues"], "team_fit": "Deep bench stash \u2014 only in 14-team leagues."}];
+
+const TIER_LABELS = {
+  round1: 'Round 1', round2: 'Round 2', flex: 'Flex',
+  dart: 'Dart', bust: 'Bust', prospect: 'Prospect'
+};
+
+function fmtPins(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return Math.round(n/1e3) + 'k';
+  return String(n);
+}
+function fmtFpg(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return Math.round(n/1e3) + 'k';
+  return String(n);
+}
+
+let activeTier = 'all';
+let sortBy = 'adp';
+let searchQ = '';
+
+function render() {
+  let list = STATES.filter(s => {
+    if (activeTier !== 'all' && s.tier !== activeTier) return false;
+    if (searchQ) {
+      const q = searchQ.toLowerCase();
+      return s.code.toLowerCase().includes(q) || s.nickname.toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sortBy === 'adp') return parseFloat(a.adp) - parseFloat(b.adp);
+    if (sortBy === 'fpg') return b.fpg - a.fpg;
+    if (sortBy === 'pins') return b.pins - a.pins;
+    if (sortBy === 'oar') return a.oar - b.oar;
+    if (sortBy === 'code') return a.code.localeCompare(b.code);
+    return 0;
+  });
+
+  document.getElementById('count-label').textContent = 'Showing ' + list.length + ' players';
+
+  document.getElementById('grid').innerHTML = list.map(s => {
+    const cls = ['card', s.tier === 'bust' ? 'bust' : '', s.tier === 'prospect' ? 'prospect' : '', s.on_clock ? 'on-clock' : ''].filter(Boolean).join(' ');
+    const statusBadge = s.on_clock
+      ? '<span class="badge badge-clock">ON THE CLOCK</span>'
+      : '<span class="badge badge-status">' + s.status + '</span>';
+    return `<article class="${cls}" data-code="${s.code}">
+      <div class="card-header">
+        <div>
+          <div class="card-code">${s.code}</div>
+          <div class="card-nick">"${s.nickname}"</div>
+        </div>
+        <div class="badges">
+          <span class="badge badge-tier-${s.tier}">${TIER_LABELS[s.tier]}</span>
+          ${statusBadge}
+        </div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-item"><label>Pos</label><span>${s.pos}</span></div>
+        <div class="meta-item"><label>ADP</label><span>${s.adp}</span></div>
+        <div class="meta-item"><label>FPG</label><span>${fmtFpg(s.fpg)}/hr</span></div>
+        <div class="meta-item"><label>Pins</label><span>${fmtPins(s.pins)}</span></div>
+        <div class="meta-item"><label>OAR</label><span>${s.oar}%</span></div>
+        <div class="meta-item"><label>Snaps</label><span>${s.snap}</span></div>
+      </div>
+      <p class="bio">${s.bio}</p>
+      <div><strong style="font-size:0.75rem;color:#2d5a3d">STRENGTHS</strong>
+        <ul class="str">${s.strengths.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+      <div><strong style="font-size:0.75rem;color:#7a3a3a">WEAKNESSES</strong>
+        <ul class="weak">${s.weaknesses.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+      <div class="team-fit">${s.team_fit}</div>
+    </article>`;
+  }).join('');
+}
+
+document.getElementById('tier-pills').addEventListener('click', e => {
+  const btn = e.target.closest('.tier-pill');
+  if (!btn) return;
+  document.querySelectorAll('.tier-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeTier = btn.dataset.tier;
+  render();
+});
+document.getElementById('sort-by').addEventListener('change', e => { sortBy = e.target.value; render(); });
+document.getElementById('search').addEventListener('input', e => { searchQ = e.target.value; render(); });
+
+render();
+</script>
+</body>
+</html>
